@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anitha Personal SLM</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6fb; margin:0; }
+    .box { max-width:700px; margin:30px auto; background:#fff; border-radius:12px;
+           padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.1); }
+    h1 { font-size:22px; margin-top:0; }
+    #chat { height:360px; overflow-y:auto; border:1px solid #ddd; border-radius:8px;
+            padding:10px; margin-bottom:12px; background:#fafafa; }
+    .you { text-align:right; color:#0b57d0; margin:8px 0; }
+    .bot { text-align:left; color:#222; margin:8px 0; white-space:pre-wrap; }
+    .row { display:flex; gap:8px; }
+    input { flex:1; padding:10px; border:1px solid #ccc; border-radius:8px; }
+    button { padding:10px 18px; border:0; border-radius:8px; background:#0b57d0; color:#fff; cursor:pointer; }
+    button:disabled { background:#999; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Anitha Personal SLM</h1>
+    <div id="chat"></div>
+    <div class="row">
+      <input id="q" placeholder="Ask about Anitha, e.g. Which college am I studying at?">
+      <button id="send" onclick="sendQ()">Ask</button>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("q");
+    const btn = document.getElementById("send");
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") sendQ();
+    });
+
+    function add(cls, text) {
+      const d = document.createElement("div");
+      d.className = cls;
+      d.textContent = text;
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+      return d;
+    }
+
+    async function sendQ() {
+      const question = input.value.trim();
+      if (!question) return;
+
+      add("you", question);
+      input.value = "";
+      btn.disabled = true;
+
+      const waiting = add("bot", "Thinking...");
+
+      try {
+        const res = await fetch("ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+
+        const data = await res.json();
+        waiting.textContent = data.answer;
+
+      } catch (err) {
+        waiting.textContent = "Error: could not reach the server.";
+      }
+
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
